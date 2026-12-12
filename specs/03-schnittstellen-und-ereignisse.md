@@ -1,4 +1,4 @@
-# Testfeld 03: CLI, API, Ergebnisformat und Ereignisse
+# Crucible 03: CLI, API, Ergebnisformat und Ereignisse
 
 Status: Entwurf · 12.12.2026
 
@@ -6,14 +6,14 @@ Status: Entwurf · 12.12.2026
 
 | Befehl | Zweck | Aufrufer |
 |---|---|---|
-| `testfeld run --stage <unit\|service\|contract\|e2e> --results <ordner>` | Stufe ausführen, Belege berechnen, `test.completed` senden | Werkbank, lokal |
-| `testfeld env up\|down [--digests out/report.json]` | ephemere E2E-Umgebung | `run --stage e2e`, lokal |
-| `testfeld pii-scan [pfade]` | PII-Prüfung | Stufe `unit` |
-| `testfeld smoke --target <url> --service <name>` | Smoke nach Deploy | Rampe |
-| `testfeld doctor` | Umgebungsabhängigkeiten finden | lokal, Werkbank `prepare` |
-| `testfeld quarantine add\|list\|expire` | Quarantäne-Datei pflegen | DEV |
+| `crucible run --stage <unit\|service\|contract\|e2e> --results <ordner>` | Stufe ausführen, Belege berechnen, `test.completed` senden | Foundry, lokal |
+| `crucible env up\|down [--digests out/report.json]` | ephemere E2E-Umgebung | `run --stage e2e`, lokal |
+| `crucible pii-scan [pfade]` | PII-Prüfung | Stufe `unit` |
+| `crucible smoke --target <url> --service <name>` | Smoke nach Deploy | Slipway |
+| `crucible doctor` | Umgebungsabhängigkeiten finden | lokal, Foundry `prepare` |
+| `crucible quarantine add\|list\|expire` | Quarantäne-Datei pflegen | DEV |
 
-## `testfeld.toml` (Beispiel)
+## `crucible.toml` (Beispiel)
 
 ```toml
 [stages.unit]
@@ -35,7 +35,7 @@ seeds = ["testdata/speclab-basis"]
 patterns = ["\\[AK-(\\d+)\\]", "@Tag\\(\"AK-(\\d+)\"\\)"]
 ```
 
-## Ergebnisformat `summary.json` (je Stufe, an Werkbank)
+## Ergebnisformat `summary.json` (je Stufe, an Foundry)
 
 ```json
 { "test_run_id": "…", "stage": "e2e", "status": "passed",
@@ -45,7 +45,7 @@ patterns = ["\\[AK-(\\d+)\\]", "@Tag\\(\"AK-(\\d+)\"\\)"]
                   "evidence": [ { "test": "StornoE2E › [AK-2] storniert vor Versand", "status": "passed" } ] } ] }
 ```
 
-**Zwei Ebenen von Status.** Im Ereignis steht je Test der Vertragsstatus (`passed`/`failed`/`skipped`/`flaky`). Die zusammengefasste Sicht je Kriterium (`belegt`, `fehlgeschlagen`, `nicht_ausgeführt`, `nur_flaky`) gibt es nur in `summary.json` und in der Testfeld-API. Abbildung: mindestens ein `passed` → `belegt`; sonst mindestens ein `failed` → `fehlgeschlagen`; sonst nur `flaky` → `nur_flaky`; sonst `nicht_ausgeführt`.
+**Zwei Ebenen von Status.** Im Ereignis steht je Test der Vertragsstatus (`passed`/`failed`/`skipped`/`flaky`). Die zusammengefasste Sicht je Kriterium (`belegt`, `fehlgeschlagen`, `nicht_ausgeführt`, `nur_flaky`) gibt es nur in `summary.json` und in der Crucible-API. Abbildung: mindestens ein `passed` → `belegt`; sonst mindestens ein `failed` → `fehlgeschlagen`; sonst nur `flaky` → `nur_flaky`; sonst `nicht_ausgeführt`.
 
 ## REST-API Ergebnisdienst
 
@@ -53,21 +53,21 @@ patterns = ["\\[AK-(\\d+)\\]", "@Tag\\(\"AK-(\\d+)\"\\)"]
 |---|---|---|
 | `POST /api/v1/runs` | Lauf mit Ergebnissen hochladen (CLI) | `tests.write` |
 | `GET /api/v1/criteria?spec_ref=&commit=` | Kriterien-Belege für Prüfstand und ACTOR | `tests.read` |
-| `GET /api/v1/gates?digest=` | Status je Stufe für einen Digest (Rampe) | `tests.read` |
+| `GET /api/v1/gates?digest=` | Status je Stufe für einen Digest (Slipway) | `tests.read` |
 | `GET /api/v1/flaky?repo=` | Flaky-Liste | `tests.read` |
 
 ## Ereignisse
 
 | Typ | Richtung | Payload |
 |---|---|---|
-| `test.completed` | produziert (besteht, Absender wechselt von sdlc-plattform zu Testfeld) | **vorhandenes Schema bleibt führend:** `repo`, `commit`, `stage`, `counts {passed, failed, skipped}`, `duration_seconds`, `criteria_evidence[] {criterion_id, test, status}` mit Status aus dem Vertrag (`passed`, `failed`, `skipped`, `flaky`). company-mcp wertet diese Werte bereits aus (`EvidenceBuilder`, Lücken `CRITERION_WITHOUT_EVIDENCE`, `E2E_NOT_PASSED`). Additiv in sdlc-contracts 2.2.0: `test_run_id`, `artifact_digest`, `counts.quarantined`. Quarantänierte Tests melden `skipped`, nie `passed`. |
+| `test.completed` | produziert (besteht, Absender wechselt von sdlc-plattform zu Crucible) | **vorhandenes Schema bleibt führend:** `repo`, `commit`, `stage`, `counts {passed, failed, skipped}`, `duration_seconds`, `criteria_evidence[] {criterion_id, test, status}` mit Status aus dem Vertrag (`passed`, `failed`, `skipped`, `flaky`). company-mcp wertet diese Werte bereits aus (`EvidenceBuilder`, Lücken `CRITERION_WITHOUT_EVIDENCE`, `E2E_NOT_PASSED`). Additiv in sdlc-contracts 2.2.0: `test_run_id`, `artifact_digest`, `counts.quarantined`. Quarantänierte Tests melden `skipped`, nie `passed`. |
 | `test.flaky_detected` | produziert (neu) | `repo`, `test`, `commit`, `flaky_rate_30d`, `suggested_until` |
 | `build.completed` | konsumiert (Feed, optional) | verknüpft `test_run_id` mit Digest, falls die CLI ohne `report.json` lief |
 
 ## Änderungen bei Nachbarn
 
-- **Prüfstand:** `spec_coverage.py` fragt bei vorhandenem Testfeld die Belege über `GET /criteria` ab, statt Testdateien selbst zu durchsuchen; das Durchsuchen bleibt als Rückfall ohne Testfeld (Status `nur_erwähnt`).
+- **Prüfstand:** `spec_coverage.py` fragt bei vorhandenem Crucible die Belege über `GET /criteria` ab, statt Testdateien selbst zu durchsuchen; das Durchsuchen bleibt als Rückfall ohne Crucible (Status `nur_erwähnt`).
 - **company-mcp:** keine Änderung an der Auswertung nötig; sie nutzt schon `criteria_evidence[].status` und zählt nur `passed` als Beleg. Damit erzeugt ein Kriterium, das nur durch `flaky`-Tests gedeckt ist, bereits heute `CRITERION_WITHOUT_EVIDENCE`.
 - **sdlc-contracts:** Payload-Schema `test.completed` erweitern, neues `test.flaky_detected`.
 - **ACTOR:** zeigt Kriterientabelle der Aufgabe (WS-09 A-7) aus `GET /criteria`.
-- **Rampe:** fragt `GET /gates?digest=` und ruft `testfeld smoke`.
+- **Slipway:** fragt `GET /gates?digest=` und ruft `crucible smoke`.

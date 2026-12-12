@@ -1,4 +1,4 @@
-# Testfeld 01: Vision und Abgrenzung
+# Crucible 01: Vision und Abgrenzung
 
 Status: Entwurf · 12.12.2026 · Löst WS-21 ab (A-1 bis A-7 sind hier aufgegangen); übernimmt die Belegauswertung aus WS-09 A-4
 
@@ -12,7 +12,7 @@ Status: Entwurf · 12.12.2026 · Löst WS-21 ab (A-1 bis A-7 sind hier aufgegang
 
 ## Ziel
 
-Jede Änderung durchläuft vier getrennte, reproduzierbare Teststufen mit synthetischen Daten in frischen Umgebungen. Das Ergebnis ist ein Ereignis `test.completed` mit Zählern und Kriterien-Belegen, auf das sich Prüfstand, Rampe und Nachweis verlassen können. Flaky-Tests sind bekannt, befristet unter Quarantäne und zählen nie als Beleg für ein kritisches Kriterium.
+Jede Änderung durchläuft vier getrennte, reproduzierbare Teststufen mit synthetischen Daten in frischen Umgebungen. Das Ergebnis ist ein Ereignis `test.completed` mit Zählern und Kriterien-Belegen, auf das sich Prüfstand, Slipway und Nachweis verlassen können. Flaky-Tests sind bekannt, befristet unter Quarantäne und zählen nie als Beleg für ein kritisches Kriterium.
 
 ## Nutzer
 
@@ -20,19 +20,19 @@ Jede Änderung durchläuft vier getrennte, reproduzierbare Teststufen mit synthe
 |---|---|
 | DEV | eine Konvention für Stufen und Kriterien-Tags, lokale Ausführung wie in CI |
 | QA | unabhängiger Testnachweis mit Umgebung und Umfang (Spec 20-rollen) |
-| Prüfstand, Rampe, company-mcp | verlässliche Belege und Status je Stufe |
+| Prüfstand, Slipway, company-mcp | verlässliche Belege und Status je Stufe |
 | Plattform | Flaky-Liste, Laufzeiten, Kosten |
 
 ## Abgrenzung
 
 | Nachbar | Grenze |
 |---|---|
-| Werkbank | ruft Stufen auf, kennt keine Testinhalte |
+| Foundry | ruft Stufen auf, kennt keine Testinhalte |
 | Prüfstand | wertet Kriterien-Belege im Review aus (WS-09 A-5/A-6), führt keine Tests aus und durchsucht keine Ergebnisdateien mehr selbst |
-| Rampe | Testfeld-Umgebungen sind kurzlebig und gehören dem Testlauf. `staging` gehört Rampe. Smoke-Tests nach einem Deploy definiert Testfeld, ausgeführt werden sie von Rampe. |
-| Schild | DAST und Sicherheitstests sind Schild |
-| sdlc-plattform Golden Path | bleibt Vorführung der Kette; Testfeld nutzt dessen Compose-Stack als Grundlage der E2E-Umgebung, besitzt ihn aber nicht |
-| data-init (je Repo) | lokale Entwicklungsdaten bleiben; Testfeld liefert die Regeln (synthetisch, Erlaubnisliste) und prüft sie |
+| Slipway | Crucible-Umgebungen sind kurzlebig und gehören dem Testlauf. `staging` gehört Slipway. Smoke-Tests nach einem Deploy definiert Crucible, ausgeführt werden sie von Slipway. |
+| Aegis | DAST und Sicherheitstests sind Aegis |
+| sdlc-plattform Golden Path | bleibt Vorführung der Kette; Crucible nutzt dessen Compose-Stack als Grundlage der E2E-Umgebung, besitzt ihn aber nicht |
+| data-init (je Repo) | lokale Entwicklungsdaten bleiben; Crucible liefert die Regeln (synthetisch, Erlaubnisliste) und prüft sie |
 
 ## Recherche: Stand der Praxis
 
