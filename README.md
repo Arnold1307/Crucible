@@ -1,46 +1,23 @@
 # Crucible – Testausführung, Testumgebungen und Testdaten
 
-> **Name:** Schmelztiegel und Feuerprobe: hier muss jedes Artefakt bestehen. (Arbeitstitel bis 12.12.2026: Testfeld)
+> **Status: Entwurf.** Die Specs warten auf Freigabe; dieses Repository enthält noch keinen Code. Crucible ist Phase 6 der SDLC-Kette.
 
-> Status: **Entwurf** (Specs zur Freigabe, kein Code) · Phase 6 der SDLC-Kette · Angelegt 12.12.2026 · Herkunft: WS-21, WS-09 (Kriterien-Belege) · Entscheidung: `sdlc-plattform/adr/ADR-005-phasenprojekte.md`
+Crucible soll reproduzierbare Teststufen mit kurzlebigen Umgebungen und synthetischen Daten ausführen. Es führt Testergebnisse zu Kriterien-Belegen zusammen und erkennt Flaky-Tests; quarantänierte Tests zählen nicht als Beleg.
 
-## In einfachen Worten
+![Geplanter Crucible-Ablauf](docs/overview.svg)
 
-Crucible legt fest, **wo, womit und gegen was** getestet wird, und macht aus Testergebnissen Belege: Welche Akzeptanzkriterien sind durch einen ausgeführten, grünen Test belegt? Crucible stellt frische Testumgebungen für jeden Lauf bereit, liefert synthetische Testdaten ohne echte Personen und erkennt wackelnde (flaky) Tests, bevor sie das Vertrauen in die Pipeline zerstören.
+## Geplanter Umfang
 
-**Beispiel:** Die Foundry ruft `crucible run --stage e2e`. Crucible startet den Compose-Stack mit frischen Volumes und den synthetischen Seeds „shop-basis“, führt die Playwright-Tests aus, liest die JUnit-Ergebnisse und erkennt `[AK-2]` im Testnamen. Es meldet `test.completed` mit „AK-2: belegt“. Ein Test, der im selben Commit einmal grün und einmal rot war, landet mit Ablaufdatum in der Quarantäne und zählt nicht als Beleg.
+- `unit`, `service`, `contract` und `e2e` ausführen und Ergebnisse aus JUnit-XML auswerten.
+- Testumgebungen isolieren, Testdaten auf personenbezogene Daten prüfen und Quarantäne befristen.
+- `test.completed` und Kriterien-Belege für Nachweis, Prüfstand und Deploy-Richtlinie bereitstellen.
 
-## Was Crucible macht und was nicht
+Geplant sind Python 3.12, FastAPI und PostgreSQL 17 sowie Testcontainers und Docker Compose. `crucible run --stage e2e` ist ein **geplanter**, hier noch nicht verfügbarer Befehl. Die Übernahme des bestehenden Test-Workflows steht im [Umsetzungsplan](specs/04-architektur-und-plan.md).
 
-| Macht | Macht nicht |
-|---|---|
-| Teststufen `unit`, `service`, `contract`, `e2e` je Repo definieren und ausführen | Build, Images, Pipeline-Reihenfolge (Foundry) |
-| Ephemere Testumgebungen (Testcontainers, Compose je Lauf) | Deploy-Umgebungen `dev`/`staging`/`production` (Slipway) |
-| Synthetische Testdaten (Seeds, Generatoren), PII-Prüfung von Fixtures | Echte Produktionsdaten kopieren oder maskieren |
-| Ergebnisse sammeln, Kriterien-Belege (`criterion_id` → Test → Status), `test.completed` | Code-Review (Prüfstand liest die Belege nur) |
-| Flaky-Erkennung, Quarantäne als Code mit Ablauf | Last- und Performance-Programm (nur Smoke, siehe 01) |
-| Testverlauf und Dashboard | Sicherheitstests (Aegis, auch DAST) |
+## Einstieg und Dokumentation
 
-## Stellung in der Kette
-
-```
-Foundry ──crucible run --stage …──► Crucible ──test.completed──► company-mcp (Nachweis), Slipway (Deploy-Richtlinie)
-                                              └─ Kriterien-Belege ──► Prüfstand (WS-09), ACTOR (Anzeige)
-```
-
-## Specs
-
-| Datei | Inhalt |
-|---|---|
-| [specs/01-vision-und-abgrenzung.md](specs/01-vision-und-abgrenzung.md) | Problem, Ziel, Abgrenzung, Recherche |
-| [specs/02-anforderungen.md](specs/02-anforderungen.md) | Anforderungen und Akzeptanzkriterien |
-| [specs/03-schnittstellen-und-ereignisse.md](specs/03-schnittstellen-und-ereignisse.md) | CLI, API, Ergebnisformat, Ereignisse |
-| [specs/04-architektur-und-plan.md](specs/04-architektur-und-plan.md) | Aufbau, Werkzeuge, Meilensteine, Risiken |
-
-## Geplanter Stack
-
-Python 3.12 (CLI `crucible`), FastAPI + PostgreSQL 17 für den Ergebnisverlauf, Grafana-Dashboard (über Sentinel), Testcontainers und Docker Compose für Umgebungen.
-
-## Stand
-
-Nur Specs. Übernimmt in M1 `sdlc-plattform/.github/workflows/test-stages.yml` und das Sendeskript für `test.completed`.
+- [Einführung und Onboarding](INTRODUCTION.md)
+- [Vision und Abgrenzung](specs/01-vision-und-abgrenzung.md)
+- [Anforderungen und Akzeptanzkriterien](specs/02-anforderungen.md)
+- [Schnittstellen und Ereignisse](specs/03-schnittstellen-und-ereignisse.md)
+- [Architektur und Umsetzungsplan](specs/04-architektur-und-plan.md)
