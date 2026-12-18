@@ -5,6 +5,7 @@
 > **Lokale Testkonten:** Nicht anwendbar, da es noch keine ausfuehrbare Anwendung
 > gibt. Es gibt keine Login-Seite und daher keinen authentifizierten UI-Screenshot;
 > synthetische Laufzeitdaten kommen mit der geplanten Testausfuehrung.
+> [Lokaler Testdaten- und Funktionsumfang](docs/local-demo.md).
 
 Crucible soll reproduzierbare Teststufen mit kurzlebigen Umgebungen und synthetischen Daten ausführen. Es führt Testergebnisse zu Kriterien-Belegen zusammen und erkennt Flaky-Tests; quarantänierte Tests zählen nicht als Beleg.
 

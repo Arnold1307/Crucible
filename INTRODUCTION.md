@@ -11,3 +11,9 @@ Crucible soll aus ausgeführten Tests nachvollziehbare Belege für Akzeptanzkrit
 3. Der [Schnittstellenentwurf](specs/03-schnittstellen-und-ereignisse.md) erklärt Konfiguration, Ergebnisse und Ereignisse; der [Umsetzungsplan](specs/04-architektur-und-plan.md) zeigt Meilensteine und Abhängigkeiten.
 
 Derzeit gibt es nur Specs, keine Installation oder ausführbare CLI. Beispiele wie `crucible run --stage e2e` beschreiben geplantes Verhalten.
+
+## Lokale Testdaten
+
+Es gibt noch keinen lauffähigen Test-Runner und keine erzeugten lokalen
+Testdaten. Die geplanten synthetischen Teststufen sind in
+[docs/local-demo.md](docs/local-demo.md) abgegrenzt.
