@@ -2,6 +2,10 @@
 
 > **Status: Entwurf.** Die Specs warten auf Freigabe; dieses Repository enthält noch keinen Code. Crucible ist Phase 6 der SDLC-Kette.
 
+> **Lokale Testkonten:** Nicht anwendbar, da es noch keine ausfuehrbare Anwendung
+> gibt. Es gibt keine Login-Seite und daher keinen authentifizierten UI-Screenshot;
+> synthetische Laufzeitdaten kommen mit der geplanten Testausfuehrung.
+
 Crucible soll reproduzierbare Teststufen mit kurzlebigen Umgebungen und synthetischen Daten ausführen. Es führt Testergebnisse zu Kriterien-Belegen zusammen und erkennt Flaky-Tests; quarantänierte Tests zählen nicht als Beleg.
 
 ![Geplanter Crucible-Ablauf](docs/overview.svg)
