@@ -17,3 +17,9 @@ Derzeit gibt es nur Specs, keine Installation oder ausführbare CLI. Beispiele w
 Es gibt noch keinen lauffähigen Test-Runner und keine erzeugten lokalen
 Testdaten. Die geplanten synthetischen Teststufen sind in
 [docs/local-demo.md](docs/local-demo.md) abgegrenzt.
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)
