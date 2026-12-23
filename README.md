@@ -56,7 +56,7 @@ steps:
 
 - Der Bezug ist ein Verweis wie `[AK-1]` im Testnamen. Ob der Test das Kriterium inhaltlich prüft, entscheidet ein Mensch.
 - Kein Ergebnisdienst und keine Testumgebungen auf Abruf, anders als in den Specs. Ergebnisse sind Dateien.
-- `pii-scan` arbeitet mit Mustern. Namen und Adressen erkennt er nicht.
+- `pii-scan` arbeitet mit Mustern. Namen und Adressen erkennt er nicht. In Ordnern überspringt er Build-Verzeichnisse wie `out/`; einzeln genannte Dateien liest er immer. Ohne geprüfte Datei endet er mit `2`.
 
 ## Mitwirken und Sicherheit
 
