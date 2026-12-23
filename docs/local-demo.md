@@ -1,12 +1,14 @@
-# Crucible: lokaler Testumfang
+# Crucible: Demo und lokale Daten
 
-Weiterführende Projekt- und Änderungsregeln: [Engineering- und Spezifikationsleitfaden](engineering-guide.md).
+```bash
+pip install -e ".[test]"
+python demo/run_demo.py
+pytest
+```
 
-Crucible ist derzeit ein Spezifikationsentwurf; ein ausführbarer Test-Runner,
-Testumgebungen, Konten und erzeugte Laufzeitdaten sind noch nicht vorhanden.
-`crucible run --stage e2e` ist ein Zielbild, kein verfügbarer Befehl.
+Die Demo nutzt nur erfundene Daten (`example.org`) und schreibt nach `out/demo`. Der Ordner wird bei jedem Lauf neu
+angelegt und nicht eingecheckt. Weicht ein Schritt vom erwarteten Exit-Code ab, bricht sie ab; die CI führt sie deshalb mit aus.
 
-Die Specs beschreiben synthetische Testdaten und Kriterien-Belege, führen sie
-aber noch nicht aus. Daher gibt es keine Login-Oberfläche und keinen
-authentifizierten UI-Screenshot. Siehe [README](../README.md) und
-[INTRODUCTION](../INTRODUCTION.md).
+Es gibt keine Anwendung mit Login und daher keine Testkonten.
+
+Regeln für Änderungen: [Engineering-Leitfaden](engineering-guide.md) · [README](../README.md)

@@ -1,5 +1,7 @@
 # Crucible 01: Vision und Abgrenzung
 
+> Umsetzungsstand 22.12.2026: Diese Spec beschreibt das Zielbild. Version 0.1.0 setzt einen Teil davon als Kommandozeile um, siehe [README](../README.md#grenzen).
+
 Status: Entwurf · 12.12.2026 · Löst WS-21 ab (A-1 bis A-7 sind hier aufgegangen); übernimmt die Belegauswertung aus WS-09 A-4
 
 ## Problem
