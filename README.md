@@ -6,6 +6,12 @@ Ein Kriterium ist erst belegt, wenn ein Test es nennt und im ersten Versuch grü
 
 Status: **erste Version (0.1.0)**, Kommandozeile und GitHub Action, noch ohne Einsatz in einem fremden Team · Phase 6 der SDLC-Kette · MIT
 
+## So sieht es aus
+
+![Crucible-Demo: Der Testlauf ist grün, aber nur ein Kriterium ist belegt](docs/screenshots/demo.png)
+
+**Was du siehst:** Der Testlauf ist grün, belegt ist trotzdem nur `AK-1`. `AK-2` bestand erst im zweiten Versuch, `AK-3` wurde übersprungen, und für `AK-4` gibt es keinen Test. Alle Daten sind erfunden.
+
 ## In zwei Minuten ausprobieren
 
 Braucht Python 3.12 oder neuer. Kein Server, kein Konto.
@@ -51,6 +57,13 @@ steps:
 - Der Bezug ist ein Verweis wie `[AK-1]` im Testnamen. Ob der Test das Kriterium inhaltlich prüft, entscheidet ein Mensch.
 - Kein Ergebnisdienst und keine Testumgebungen auf Abruf, anders als in den Specs. Ergebnisse sind Dateien.
 - `pii-scan` arbeitet mit Mustern. Namen und Adressen erkennt er nicht.
+
+## Mitwirken und Sicherheit
+
+- **`main` ist geschützt.** Nur der Inhaber `Arnold1307` kann dort pushen oder Pull Requests mergen. Force-Push und Löschen von `main` sind für alle gesperrt.
+- **Änderungen von anderen** laufen über einen eigenen Branch oder Fork und einen Pull Request. Zuständig für das Review ist laut [CODEOWNERS](.github/CODEOWNERS) der Inhaber.
+- **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen; Secret Scanning mit Push Protection ist eingeschaltet.
+- **Sicherheitslücken** bitte vertraulich melden: [SECURITY.md](SECURITY.md).
 
 ## Mehr
 
