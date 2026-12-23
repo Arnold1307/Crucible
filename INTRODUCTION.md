@@ -1,25 +1,26 @@
-# Einführung in Crucible
+# Einstieg in Crucible
 
-Crucible soll aus ausgeführten Tests nachvollziehbare Belege für Akzeptanzkriterien machen. Foundry orchestriert den Build; Crucible verantwortet die Testausführung und -auswertung.
+Grüne Tests reichen nicht: Crucible zeigt, welche Akzeptanzkriterien wirklich belegt sind.
 
-![Geplanter Crucible-Ablauf](docs/overview.svg)
+1. Die Demo starten: `python demo/run_demo.py`. Sie zeigt den guten und den schlechten Fall.
+2. Das Werkzeug auf ein eigenes Repo loslassen: `crucible evidence build/test-results --spec docs/spec.md`.
+3. Bei Interesse in die CI nehmen, siehe [README](README.md#in-github-actions).
 
-## Erste Schritte
+Was Crucible nicht kann, steht im [README unter Grenzen](README.md#grenzen).
 
-1. Lies die [Vision](specs/01-vision-und-abgrenzung.md) und die Grenzen zu Foundry, Slipway und Aegis.
-2. Studiere in den [Anforderungen](specs/02-anforderungen.md) die vier Stufen, synthetische Daten und die Regeln für Kriterien-Belege und Quarantäne.
-3. Der [Schnittstellenentwurf](specs/03-schnittstellen-und-ereignisse.md) erklärt Konfiguration, Ergebnisse und Ereignisse; der [Umsetzungsplan](specs/04-architektur-und-plan.md) zeigt Meilensteine und Abhängigkeiten.
+## Aufbau
 
-Derzeit gibt es nur Specs, keine Installation oder ausführbare CLI. Beispiele wie `crucible run --stage e2e` beschreiben geplantes Verhalten.
+Code in `src/crucible/`, Tests in `tests/`:
 
-## Lokale Testdaten
+- `cli.py`: Belege aus Tests. Exit-Codes: 0 in Ordnung, 1 Befund, 2 Fehler.
+- `criteria.py`: Welches Akzeptanzkriterium ist durch einen grünen Test belegt?
+- `events.py`: Ereignisse im Umschlag sdlc-event/v1. Werkzeuge schreiben JSON-Zeilen; gesendet wird getrennt.
+- `pii.py`: Sucht echte personenbezogene Daten in Testdaten: E-Mail, IBAN, Telefon. Namen erkennt es nicht.
+- `quarantine.py`: Quarantäne als Code: befristet, mit Besitzer. Ein Test in Quarantäne belegt nie etwas.
+- `reporting.py`: Zusammenfassung als Text und als Ereignis nach dem Vertrag test.completed.
+- `results.py`: JUnit-XML lesen. Das Format liefern Maven, Gradle, pytest, Vitest und Playwright.
+- `runner.py`: Eine Teststufe ausführen und ehrlich bewerten.
+- `smoke.py`: Kurzer Test nach dem Deploy: antwortet der Dienst richtig und schnell genug?
 
-Es gibt noch keinen lauffähigen Test-Runner und keine erzeugten lokalen
-Testdaten. Die geplanten synthetischen Teststufen sind in
-[docs/local-demo.md](docs/local-demo.md) abgegrenzt.
-
-## Engineering-Leitfaden und Agenten
-
-- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
-- [Agent-Anweisungen](AGENTS.md)
-- [Skills](.agents/skills/) und [Agents](.agents/agents/)
+Die [Specs](specs/) beschreiben das Zielbild und sind weiter gefasst als der Code. Regeln für Änderungen stehen im
+[Engineering-Leitfaden](docs/engineering-guide.md).
