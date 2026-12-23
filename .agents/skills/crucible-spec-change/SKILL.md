@@ -13,5 +13,5 @@ Read [the engineering guide](../../../docs/engineering-guide.md) and all four [`
 2. Preserve requirement IDs and align changes across vision, requirements, interface/event definitions, and architecture.
 3. Define ownership and lifecycle for test data and environments; do not conflate reusable fixtures with generated run data.
 4. Label proposals and open decisions. Do not claim CI integration, a runnable test service, or sample accounts without repository evidence.
-5. Check local links and run `git diff --check`. There is no executable application test suite in this spec repository.
+5. Compare each claim with `src/` and the README section "Grenzen": the specs describe more than the code does. Run `pytest`, `python demo/run_demo.py` and `git diff --check`, and check Markdown links.
 
