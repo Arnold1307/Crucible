@@ -50,10 +50,12 @@ def scan(paths: list[Path], allowed: set[str] = frozenset()) -> tuple[list[Hit],
     """Treffer und Zahl der gelesenen Dateien. Ohne die Zahl ist „0 Treffer“ nichts wert."""
     found, count = [], 0
     for root in paths:
-        candidates = sorted(root.rglob("*")) if root.is_dir() else [root]
-        for path in candidates:
-            relative = path.relative_to(root) if root.is_dir() else path
-            if not path.is_file() or path.suffix.lower() not in SUFFIXES or SKIP.intersection(relative.parts):
+        if not root.exists():
+            raise FileNotFoundError(f"{root} gibt es nicht")
+        # Eine ausdrücklich genannte Datei wird immer gelesen. Die Filter gelten nur beim Durchsuchen von Ordnern.
+        for path in sorted(root.rglob("*")) if root.is_dir() else [root]:
+            if root.is_dir() and (not path.is_file() or path.suffix.lower() not in SUFFIXES
+                                  or SKIP.intersection(path.relative_to(root).parts)):
                 continue
             count += 1
             text = path.read_text(encoding="utf-8", errors="replace")
