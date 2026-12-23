@@ -136,6 +136,20 @@ def test_ak3_personal_data_with_file_and_line(tmp_path, capsys):
     assert main(["pii-scan", str(tmp_path), "--allow-domain", "firma.de"]) == 0
 
 
+def test_pii_scan_reads_named_files_in_skipped_folders(tmp_path, capsys):
+    path = tmp_path / "out" / "export.log"
+    path.parent.mkdir()
+    path.write_text("max@firma.de\n", encoding="utf-8")
+    assert main(["pii-scan", str(path)]) == 1
+    assert f"{path}:1: E-Mail" in capsys.readouterr().out
+
+
+def test_pii_scan_never_passes_without_reading_a_file(tmp_path, capsys):
+    assert main(["pii-scan", str(tmp_path)]) == 2
+    assert "keine Datei geprüft" in capsys.readouterr().err
+    assert main(["pii-scan", str(tmp_path / "fehlt.csv")]) == 2
+
+
 @pytest.mark.parametrize("text, kinds", [
     ("a@example.org b@sub.example.com c@beispiel.test", []),
     ("DE02 1203 0000 0000 2020 51", ["IBAN"]),
