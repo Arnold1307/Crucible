@@ -35,3 +35,8 @@ Bei Abweichungen gilt nicht dieser Leitfaden als Ersatzentscheidung; Widersprüc
 
 Die [Demo](local-demo.md) zeigt, was lokal läuft. Änderungen an gemeinsam genutzten Event- oder Datenverträgen müssen mit den zuständigen Komponenten abgestimmt werden; Crucible soll nicht deren Besitz übernehmen.
 
+## Git-Historie und Pull Requests
+
+Für freigegebene Historienbereinigungen gilt die lokale
+[Checkliste](../.agents/skills/git-historienbereinigung/SKILL.md): Zugangsdaten zuerst
+sperren oder rotieren, Referenzen und Sicherungen prüfen und GitHub-PR-Refs gesondert behandeln.
