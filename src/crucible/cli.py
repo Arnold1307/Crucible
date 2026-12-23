@@ -100,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
             for hit in hits:
                 print(f"{hit.path}:{hit.line}: {hit.kind}")
             print(f"{len(hits)} Treffer in {count} Dateien")
+            if not count:
+                raise ValueError("keine Datei geprüft; Pfad und Dateiendungen prüfen")
             return 1 if hits else 0
         passed, message = smoke.request(args.target, args.expect, args.max_ms)
         print(message)
