@@ -44,7 +44,7 @@ def shell(command: str, cwd: Path) -> int:
 
 
 def run(stage: Stage, root: Path, spec: list[crit.Criterion], today: date,
-        execute: Callable[[str, Path], int] = shell) -> dict:
+        execute: Callable[[str, Path], int] = shell, ref: str | None = None, required: str | None = None) -> dict:
     entries = quarantine.load(root / quarantine.FILE)
     problems = quarantine.problems(entries, today)
     started, attempts = time.monotonic(), []
@@ -62,10 +62,16 @@ def run(stage: Stage, root: Path, spec: list[crit.Criterion], today: date,
         problems.append(f"Keine Testergebnisse in {stage.results}. Ein leerer Lauf ist kein grüner Lauf.")
     elif code != 0 and not any(t.status == "failed" for t in attempts[-1]):
         problems.append(f"Befehl endete mit Exit-Code {code}, meldet aber keinen roten Test")
-    return summarize(stage.name, tests, held, spec, problems, failed, time.monotonic() - started)
+    return summarize(stage.name, tests, held, spec, problems, failed, time.monotonic() - started, ref, required)
 
 
-def summarize(stage: str, tests, held, spec, problems, failed, duration: float) -> dict:
+def summarize(stage: str, tests, held, spec, problems, failed, duration: float, ref=None, required=None) -> dict:
+    found = [{
+        "id": e.criterion.id, "status": e.status, "critical": e.criterion.critical,
+        "evidence": [{"test": t.id, "status": "skipped" if t.id in held else t.status} for t in e.tests],
+    } for e in crit.evaluate(tests, spec, held, ref)]
+    if required and (gaps := crit.unproven(found, required)):
+        problems = [*problems, f"ohne Beleg: {', '.join(gaps)}"]
     count = Counter("quarantined" if t.id in held else t.status for t in tests)
     return {
         "test_run_id": str(uuid.uuid4()), "stage": stage,
@@ -74,8 +80,5 @@ def summarize(stage: str, tests, held, spec, problems, failed, duration: float) 
         "duration_s": round(duration, 1), "problems": problems,
         "failed": [{"test": t.id, "message": t.message} for t in failed],
         "flaky": [t.id for t in tests if t.status == "flaky"],
-        "criteria": [{
-            "id": e.criterion.id, "status": e.status, "critical": e.criterion.critical,
-            "evidence": [{"test": t.id, "status": "skipped" if t.id in held else t.status} for t in e.tests],
-        } for e in crit.evaluate(tests, spec, held)],
+        "criteria": found,
     }

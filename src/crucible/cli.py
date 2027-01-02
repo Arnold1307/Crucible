@@ -18,6 +18,8 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--stage", required=True, choices=runner.STAGES)
     run.add_argument("--repo", default=".", type=Path)
     run.add_argument("--spec", type=Path, help="Markdown mit den Akzeptanzkriterien")
+    run.add_argument("--require", choices=("critical", "all"),
+                     help="rot, wenn diese Kriterien der Spec in dieser Stufe keinen Beleg haben")
     run.add_argument("--summary", type=Path)
     run.add_argument("--events", type=Path)
     run.add_argument("--digest", help="Prüfsumme des getesteten Artefakts")
@@ -25,6 +27,8 @@ def _parser() -> argparse.ArgumentParser:
     evidence = commands.add_parser("evidence", help="vorhandene JUnit-Ergebnisse gegen eine Spec halten")
     evidence.add_argument("results", nargs="+", type=Path)
     evidence.add_argument("--spec", required=True, type=Path)
+    evidence.add_argument("--require", choices=("critical", "all"), default="critical",
+                          help="welche Kriterien einen Beleg brauchen (Standard: critical)")
     evidence.add_argument("--quarantine", type=Path, default=Path(quarantine.FILE))
     evidence.add_argument("--json", type=Path, dest="output")
 
@@ -46,21 +50,28 @@ def _commit(repo: Path) -> str:
     return result.stdout.strip()
 
 
-def _spec(path: Path | None) -> list[criteria.Criterion]:
+def _spec(path: Path | None) -> tuple[list[criteria.Criterion], str | None]:
+    """Kriterien und Kennung der Spec."""
     if path is None:
-        return []
-    found = criteria.from_spec(path.read_text(encoding="utf-8-sig"))
+        return [], None
+    text = path.read_text(encoding="utf-8-sig")
+    found = criteria.from_spec(text)
     if not found:
         raise ValueError(f"{path} enthält keine Überschrift mit AK-<Nummer>")
-    return found
+    return found, criteria.spec_ref(text)
 
 
 def _run(args) -> int:
     stages = runner.load(args.repo / "crucible.toml")
     if args.stage not in stages:
         raise ValueError(f"Stufe {args.stage} fehlt in crucible.toml")
-    summary = runner.run(stages[args.stage], args.repo, _spec(args.spec), date.today())
+    if args.require and not args.spec:
+        raise ValueError("--require braucht --spec")
+    spec, ref = _spec(args.spec)
+    summary = runner.run(stages[args.stage], args.repo, spec, date.today(), ref=ref, required=args.require)
     print(reporting.text(summary))
+    if spec and not args.require and (gaps := criteria.unproven(summary["criteria"], "critical")):
+        print(f"Hinweis: kritisch und in dieser Stufe ohne Beleg: {', '.join(gaps)}")
     if args.summary:
         args.summary.parent.mkdir(parents=True, exist_ok=True)
         args.summary.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -73,14 +84,17 @@ def _run(args) -> int:
 def _evidence(args) -> int:
     entries = quarantine.load(args.quarantine)
     tests = results.read(results.files(args.results))
+    if not tests:
+        raise ValueError("keine Testergebnisse gefunden; Pfad prüfen")
+    spec, ref = _spec(args.spec)
     held = {t.id for t in tests if any(e.matches(t.id) for e in entries)}
     found = [{"id": e.criterion.id, "status": e.status, "critical": e.criterion.critical,
               "evidence": [{"test": t.id, "status": t.status} for t in e.tests]}
-             for e in criteria.evaluate(tests, _spec(args.spec), held)]
+             for e in criteria.evaluate(tests, spec, held, ref)]
     print(reporting.table(found))
     proven = sum(item["status"] == criteria.PROVEN for item in found)
-    broken = [item["id"] for item in found if item["status"] != criteria.PROVEN
-              and (item["critical"] or item["status"] == "fehlgeschlagen")]
+    missing = criteria.unproven(found, args.require)
+    broken = [item["id"] for item in found if item["id"] in missing or item["status"] == "fehlgeschlagen"]
     print(f"{proven} von {len(found)} Kriterien belegt" + (f", blockierend: {', '.join(broken)}" if broken else ""))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
