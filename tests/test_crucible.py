@@ -171,6 +171,64 @@ def test_evidence_command_blocks_on_critical_gaps(tmp_path):
     assert main(call) == 1
 
 
+FACTORY = "---\nformat: factory-spec/v1\nref: 'SPEC-7'\ntitle: x\n---\n" + SPEC
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("SPEC-7#AK-1 RO-1", {"AK-1"}), ("[SPEC-7#AK-1, SPEC-9#AK-2]", {"AK-1"}), ("[AK-3]", {"AK-3"}),
+    ("SPEC-9#AK-1", set()), ("SPEC-77#AK-1", set()), ("spec-7#AK-1", set())])
+def test_a_reference_to_another_spec_proves_nothing(name, expected):
+    assert criteria.mentioned(name, "SPEC-7") == expected
+
+
+def test_spec_ref_comes_only_from_the_frontmatter():
+    assert criteria.spec_ref(FACTORY) == "SPEC-7"
+    assert criteria.spec_ref("---\nref: SPEC-8\n---\n") == "SPEC-8"
+    assert criteria.spec_ref(SPEC + "ref: SPEC-9\n") is None
+    assert criteria.spec_ref("---\ntitle: x\n---\nref: SPEC-9\n") is None
+
+
+def test_evidence_command_ignores_tests_of_another_spec(tmp_path):
+    (tmp_path / "spec.md").write_text(FACTORY, encoding="utf-8")
+    call = ["evidence", str(tmp_path / "x.xml"), "--spec", str(tmp_path / "spec.md")]
+    (tmp_path / "x.xml").write_text(junit(("SPEC-7#AK-1", ""), ("SPEC-9#AK-3", "")), encoding="utf-8")
+    assert main(call) == 1
+    (tmp_path / "x.xml").write_text(junit(("SPEC-7#AK-1", ""), ("SPEC-7#AK-3", "")), encoding="utf-8")
+    assert main(call) == 0
+    assert main([*call, "--require", "all"]) == 1
+
+
+def test_evidence_without_any_result_is_an_error(tmp_path, capsys):
+    (tmp_path / "spec.md").write_text("### AK-1\n", encoding="utf-8")
+    (tmp_path / "leer").mkdir()
+    assert main(["evidence", str(tmp_path / "leer"), "--spec", str(tmp_path / "spec.md")]) == 2
+    assert "keine Testergebnisse" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("required, expected", [(None, "passed"), ("critical", "failed"), ("all", "failed")])
+def test_required_criteria_turn_a_green_stage_red(tmp_path, required, expected):
+    summary = runner.run(stage(), tmp_path, criteria.from_spec(SPEC), TODAY,
+                         execute(tmp_path, (0, junit(("[AK-1]", "")))), required=required)
+    assert summary["status"] == expected
+    assert summary["problems"] == {None: [], "critical": ["ohne Beleg: AK-3"],
+                                   "all": ["ohne Beleg: AK-2, AK-3"]}[required]
+
+
+def test_run_names_critical_gaps_even_when_green(tmp_path, capsys):
+    (tmp_path / "spec.md").write_text(SPEC, encoding="utf-8")
+    (tmp_path / "a.xml").write_text(junit(("[AK-1]", "")), encoding="utf-8")
+    (tmp_path / "t.py").write_text("import shutil, os\nos.makedirs('r', exist_ok=True)\n"
+                                   "shutil.copyfile('a.xml', 'r/x.xml')\n", encoding="utf-8")
+    import sys
+    (tmp_path / "crucible.toml").write_text(
+        f"[stages.unit]\ncommand = '\"{sys.executable}\" t.py'\nresults = \"r\"\n", encoding="utf-8")
+    call = ["run", "--stage", "unit", "--repo", str(tmp_path)]
+    assert main([*call, "--spec", str(tmp_path / "spec.md")]) == 0
+    assert "ohne Beleg: AK-3" in capsys.readouterr().out
+    assert main([*call, "--spec", str(tmp_path / "spec.md"), "--require", "critical"]) == 1
+    assert main([*call, "--require", "critical"]) == 2
+
+
 def test_config_typos_are_errors(tmp_path):
     path = tmp_path / "crucible.toml"
     path.write_text('[stages.unti]\ncommand="x"\nresults="r"\n', encoding="utf-8")

@@ -37,6 +37,8 @@ crucible evidence build/test-results --spec docs/spec.md
 | `crucible pii-scan <pfade…>` | echte E-Mails, IBANs und Telefonnummern in Testdaten finden |
 | `crucible smoke --target …` | Dienst nach dem Deploy ansprechen |
 
+`run` bewertet eine Stufe und bleibt grün, wenn ein Kriterium dort keinen Beleg hat, denn der kann aus einer anderen Stufe kommen. Kritische Lücken nennt es als Hinweis. Mit `--require critical` oder `--require all` wird die Stufe rot. `evidence` prüft alle übergebenen Ergebnisse zusammen und verlangt von sich aus die kritischen Kriterien.
+
 Exit-Codes: `0` in Ordnung, `1` Befund, `2` Fehler im Aufruf oder in einer Datei.
 
 Crucible schreibt Ereignisse nach `sdlc-event/v1` in eine Datei (`--events`). Prüfen und zustellen übernimmt `sdlc-events` aus [sdlc-contracts](https://github.com/Arnold1307/sdlc-contracts).
@@ -55,6 +57,7 @@ steps:
 ## Grenzen
 
 - Der Bezug ist ein Verweis wie `[AK-1]` im Testnamen. Ob der Test das Kriterium inhaltlich prüft, entscheidet ein Mensch.
+- `SPEC-9#AK-1` zählt nur für die Spec mit `ref: SPEC-9` im Frontmatter. Ein `AK-1` ohne Spec-Kennung zählt weiter für jede Spec, obwohl [Trailer v1](https://github.com/Arnold1307/sdlc-contracts/blob/main/docs/trailer-v1.md) die volle Form verlangt. Hat die Spec kein `ref`, zählt nur die Nummer.
 - Kein Ergebnisdienst und keine Testumgebungen auf Abruf, anders als in den Specs. Ergebnisse sind Dateien.
 - `pii-scan` arbeitet mit Mustern. Namen und Adressen erkennt er nicht. In Ordnern überspringt er Build-Verzeichnisse wie `out/`; einzeln genannte Dateien liest er immer. Ohne geprüfte Datei endet er mit `2`.
 
